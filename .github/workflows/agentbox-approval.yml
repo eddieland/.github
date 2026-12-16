@@ -1,0 +1,61 @@
+# Required by the org ruleset "Agentbox approval gate" on every repo's default branch.
+# Passes unless eddie-agentbox opened the PR or wrote or pushed one of its commits.
+# Then it needs an approval of the PR's latest commit from someone other than agentbox.
+# Approving doesn't re-run this check by itself: re-run it after you approve.
+name: agentbox-approval
+
+on:
+  pull_request_target:
+  merge_group:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  gate:
+    name: agentbox approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge queue
+        if: github.event_name == 'merge_group'
+        run: echo "Gated before the pull request entered the queue."
+
+      - name: Check agentbox involvement and approval
+        if: github.event_name == 'pull_request_target'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const BOT = 'eddie-agentbox';
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            const pull_number = pr.number;
+
+            const commits = await github.paginate(github.rest.pulls.listCommits, { owner, repo, pull_number, per_page: 100 });
+            const involved =
+              pr.user.login === BOT ||
+              context.payload.sender?.login === BOT ||
+              commits.some(c => c.author?.login === BOT || c.committer?.login === BOT);
+            if (!involved) {
+              core.info('No agentbox involvement: no approval needed.');
+              return;
+            }
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number, per_page: 100 });
+            const latest = new Map();
+            for (const r of reviews) {
+              if (!r.user || r.state === 'COMMENTED') continue;
+              latest.set(r.user.login, r);
+            }
+            const approvers = [...latest.values()]
+              .filter(r => r.state === 'APPROVED'
+                && r.commit_id === pr.head.sha
+                && r.user.login !== BOT
+                && r.user.type === 'User'
+                && ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(r.author_association))
+              .map(r => r.user.login);
+            if (approvers.length) {
+              core.info(`Approved by ${approvers.join(', ')}.`);
+              return;
+            }
+            core.setFailed(`eddie-agentbox worked on this PR. Approve its latest commit (${pr.head.sha.slice(0, 7)}), then re-run this check.`);
