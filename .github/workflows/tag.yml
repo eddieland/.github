@@ -8,6 +8,7 @@ name: Tag
 #       uses: eddieland/.github/.github/workflows/tag.yml@<commit> # main
 #       permissions:
 #         contents: read
+#       secrets: inherit
 #       with:
 #         bump: ${{ inputs.bump }}
 #         tag: ${{ inputs.tag }}
@@ -23,8 +24,10 @@ name: Tag
 # tag the job's own token creates starts no workflow, while the App's starts the release workflow as anyone's push
 # does. The App's key is kept in the calling repository's `release` environment, which waits for a required reviewer
 # to approve each run and accepts runs from `main` only. Its client ID is the environment's variable
-# RELEASE_APP_CLIENT_ID and its private key the environment's secret RELEASE_APP_PRIVATE_KEY. A called workflow reads
-# the caller's environment, so the caller passes no secret.
+# RELEASE_APP_CLIENT_ID and its private key the environment's secret RELEASE_APP_PRIVATE_KEY. A called workflow sees
+# only the secrets its caller passes, an environment's included, so the caller passes `secrets: inherit`: naming the
+# secret in the caller would pass it empty, since the caller's job has no environment. Only the `create` job names the
+# environment, so only it can read the key.
 #
 # Two jobs, so the one that holds the App's key runs no code from the repository: `choose` checks the branch out,
 # picks the tag, and runs the checks; `create` only makes the tag, on the commit `choose` checked. The caller sets the

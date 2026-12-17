@@ -14,7 +14,8 @@ uses: eddieland/.github/.github/workflows/tag.yml@<commit> # main
 - `approval-gate.yml`: the check the org ruleset "Approval gate" requires on every repository's default branch. A pull
   request passes when someone trusted opened it and nobody else pushed to it; any other needs a trusted approval.
 - `tag.yml`: tags the head of a branch as the next release, as the eddieland-release-tagger App, behind the calling
-  repository's `release` environment. Optional checks before the tag exists: CHANGELOG.md's first heading
+  repository's `release` environment. The caller passes `secrets: inherit`, so the `release` environment's key
+  reaches the job that creates the tag. Optional checks before the tag exists: CHANGELOG.md's first heading
   (`changelog: true`) and Cargo.toml's version (`cargo: true`). `dry-run: true` chooses and checks the tag, needs no
   approval, and creates nothing.
 - `changelog.yml`: checks that CHANGELOG.md calls the newest release released, with no entry added to its section
