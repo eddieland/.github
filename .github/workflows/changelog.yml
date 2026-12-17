@@ -1,0 +1,57 @@
+name: CHANGELOG
+
+# Reusable: checks CHANGELOG.md against the newest release. A repository whose CHANGELOG.md has a section per release
+# calls it from its CI and lists the job among those its required check waits for:
+#
+#   jobs:
+#     changelog:
+#       uses: eddieland/.github/.github/workflows/changelog.yml@<commit> # main
+#       permissions:
+#         contents: read
+#
+# The newest `vX.Y.Z` tag is a release. Its section of CHANGELOG.md must have a date, and no entry added after the
+# tag: a change merged after a release goes in a new `## X.Y.Z (unreleased)` section above it. The Tag workflow checks
+# the other half, that the first heading names the release being tagged, with its date.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # Every tag, to find the newest release and read CHANGELOG.md as it tagged it.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check CHANGELOG.md against the newest release
+        run: |
+          latest=$(grep -E -m 1 '^v[0-9]+\.[0-9]+\.[0-9]+$' < <(git tag --list 'v*' --sort=-version:refname) || true)
+          if [[ -z $latest ]]; then
+            echo "No release tag yet, so there is nothing to check."
+            exit 0
+          fi
+          version=${latest#v}
+          # The lines of one version's section: from its `## X.Y.Z (` heading to the next `## ` heading.
+          section() { awk -v v="## $1 (" '/^## /{ if (found) exit; if (index($0, v) == 1) found = 1 } found'; }
+          links() { grep -oE '\[#[0-9]+\]' | sort -u || true; }
+          if grep -qxF "## $version (unreleased)" CHANGELOG.md; then
+            echo "::error::$latest is released, but CHANGELOG.md still has '## $version (unreleased)'." \
+              "Write the release date in place of 'unreleased'."
+            exit 1
+          fi
+          added=$(comm -13 <(git show "$latest:CHANGELOG.md" | section "$version" | links) \
+            <(section "$version" < CHANGELOG.md | links) | tr '\n' ' ')
+          if [[ -n $added ]]; then
+            echo "::error::CHANGELOG.md has new entries ($added) under $version, which $latest released." \
+              "Move them to a new '## X.Y.Z (unreleased)' section above it."
+            exit 1
+          fi
+          echo "CHANGELOG.md matches $latest: $version has a date and no entries added since the release."

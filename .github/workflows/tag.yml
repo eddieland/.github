@@ -1,0 +1,198 @@
+name: Tag
+
+# Reusable: tags the head of a branch as the next release. Each repository calls it from its own Tag workflow, which
+# a person runs by hand (workflow_dispatch) and which passes its inputs here:
+#
+#   jobs:
+#     tag:
+#       uses: eddieland/.github/.github/workflows/tag.yml@<commit> # main
+#       permissions:
+#         contents: read
+#       with:
+#         bump: ${{ inputs.bump }}
+#         tag: ${{ inputs.tag }}
+#         branch: ${{ inputs.branch }}
+#         dry-run: ${{ inputs.dry-run }}
+#         changelog: true
+#
+# The next version is the highest `vMAJOR.MINOR.PATCH` tag with one part raised, 0.0.0 where there is none yet, or the
+# exact tag given.
+#
+# The tag is created as the eddieland-release-tagger GitHub App, not with the job's own token, for two reasons. A
+# ruleset lets only admins and that App create `v*` tags, so an agent with write access cannot cut a release. And a
+# tag the job's own token creates starts no workflow, while the App's starts the release workflow as anyone's push
+# does. The App's key is kept in the calling repository's `release` environment, which waits for a required reviewer
+# to approve each run and accepts runs from `main` only. Its client ID is the environment's variable
+# RELEASE_APP_CLIENT_ID and its private key the environment's secret RELEASE_APP_PRIVATE_KEY. A called workflow reads
+# the caller's environment, so the caller passes no secret.
+#
+# Two jobs, so the one that holds the App's key runs no code from the repository: `choose` checks the branch out,
+# picks the tag, and runs the checks; `create` only makes the tag, on the commit `choose` checked. The caller sets the
+# concurrency group, so two runs cannot both read the same highest tag.
+on:
+  workflow_call:
+    inputs:
+      bump:
+        description: The part of the highest version tag to raise, patch, minor or major
+        type: string
+        default: patch
+      tag:
+        description: An exact tag to create in place of the bump, such as v1.0.0rc1
+        type: string
+        default: ""
+      branch:
+        description: The branch whose head is tagged
+        type: string
+        default: main
+      dry-run:
+        description: Choose and check the tag, and create nothing. Needs no approval.
+        type: boolean
+        default: false
+      changelog:
+        description: >-
+          Check that the first heading of CHANGELOG.md names the tag's version with a date, such as
+          `## 1.2.3 (2026-12-17)`
+        type: boolean
+        default: false
+      cargo:
+        description: Check that the version in Cargo.toml is the tag's
+        type: boolean
+        default: false
+    outputs:
+      tag:
+        description: The tag chosen, created unless the run was a dry run
+        value: ${{ jobs.choose.outputs.tag }}
+
+permissions: {}
+
+jobs:
+  choose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.choose.outputs.tag }}
+      sha: ${{ steps.choose.outputs.sha }}
+    steps:
+      # Every tag, to find the highest. Nothing here pushes, so git keeps no credentials.
+      - name: Check out the branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Choose the tag
+        id: choose
+        env:
+          BUMP: ${{ inputs.bump }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ -n $TAG ]]; then
+            tag=$TAG
+            if [[ ! $tag =~ ^v[0-9] ]] || ! git check-ref-format "refs/tags/$tag"; then
+              echo "::error::'$tag' is not a tag like v1.2.3"
+              exit 1
+            fi
+          else
+            latest=$(grep -E -m 1 '^v[0-9]+\.[0-9]+\.[0-9]+$' < <(git tag --list 'v*' --sort=-version:refname) || true)
+            IFS=. read -r major minor patch <<< "${latest:-v0.0.0}"
+            major=${major#v}
+            case $BUMP in
+              major) tag="v$((major + 1)).0.0" ;;
+              minor) tag="v$major.$((minor + 1)).0" ;;
+              patch) tag="v$major.$minor.$((patch + 1))" ;;
+              *) echo "::error::'$BUMP' is not major, minor or patch"; exit 1 ;;
+            esac
+            echo "The highest version tag is ${latest:-not there yet}."
+          fi
+          if git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+            echo "::error::The tag $tag already exists"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # The pull request that prepares the release writes the date in place of `unreleased`, so the tagged commit
+      # calls the release released. A prerelease tag such as v1.0.0rc1 is checked as 1.0.0.
+      - name: Check the tag against CHANGELOG.md
+        if: inputs.changelog
+        env:
+          TAG: ${{ steps.choose.outputs.tag }}
+        run: |
+          heading=$(grep -m 1 '^## ' CHANGELOG.md || true)
+          heading_re='^## ([0-9]+\.[0-9]+\.[0-9]+) \(([0-9]{4}-[0-9]{2}-[0-9]{2})\)$'
+          if [[ ! $heading =~ $heading_re ]]; then
+            echo "::error::The first heading of CHANGELOG.md is '$heading', not like '## 1.2.3 (2026-12-17)'." \
+              "Merge a pull request that writes the release date in place of 'unreleased', then run again."
+            exit 1
+          fi
+          if [[ ${BASH_REMATCH[2]} != "$(date -u +%F)" ]]; then
+            echo "::warning::CHANGELOG.md dates the release ${BASH_REMATCH[2]}, but today is $(date -u +%F) (UTC)."
+          fi
+          changelog_version=${BASH_REMATCH[1]}
+          if [[ ! $TAG =~ ^v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+            echo "::error::The tag $TAG does not start with vMAJOR.MINOR.PATCH, so it cannot match CHANGELOG.md."
+            exit 1
+          fi
+          tag_version=${BASH_REMATCH[1]}
+          if [[ $tag_version != "$changelog_version" ]]; then
+            echo "::error::CHANGELOG.md names the next release $changelog_version, but this run would create $TAG." \
+              "Change the heading '$heading', or run again with another bump or tag."
+            exit 1
+          fi
+          echo "The tag $TAG matches '$heading' in CHANGELOG.md."
+
+      # A Rust release workflow refuses a tag that differs from the crate's version, so it is checked before the tag
+      # exists rather than after: bump `version` in Cargo.toml and merge first.
+      - name: Check the tag against Cargo.toml
+        if: inputs.cargo
+        env:
+          TAG: ${{ steps.choose.outputs.tag }}
+        run: |
+          crate_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [[ ${TAG#v} != "$crate_version" ]]; then
+            echo "::error::$TAG does not match the version in Cargo.toml, $crate_version. Bump it and merge first."
+            exit 1
+          fi
+          echo "The tag $TAG matches the version in Cargo.toml."
+
+      - name: Summarize a dry run
+        if: inputs.dry-run
+        env:
+          TAG: ${{ steps.choose.outputs.tag }}
+          SHA: ${{ steps.choose.outputs.sha }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          echo "Dry run: would tag \`$SHA\`, the head of \`$BRANCH\`, as \`$TAG\`." >> "$GITHUB_STEP_SUMMARY"
+
+  create:
+    needs: choose
+    if: ${{ !inputs.dry-run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions: {}
+    steps:
+      # It can write contents in the calling repository only.
+      - name: Create the App's token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Create the tag
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ needs.choose.outputs.tag }}
+          SHA: ${{ needs.choose.outputs.sha }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA" --silent
+          {
+            echo "Tagged \`$SHA\`, the head of \`$BRANCH\`, as \`$TAG\`."
+            echo "The release workflow starts on the tag: see $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions."
+          } >> "$GITHUB_STEP_SUMMARY"
