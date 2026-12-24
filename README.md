@@ -1,6 +1,7 @@
 # .github
 
 eddieland's organization-wide GitHub files. `profile/README.md` is the organization's profile page.
+Its banner is `profile/banner.png`, made from `profile/banner.svg` at double size: change the SVG, then export it again.
 
 ## Workflows
 

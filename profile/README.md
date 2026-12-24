@@ -1,4 +1,4 @@
-<img src="banner.svg" alt="eddie.land: open-source tools for agents, maps and Postgres" width="100%">
+<img src="https://raw.githubusercontent.com/eddieland/.github/main/profile/banner.png" alt="eddie.land: open-source tools for agents, maps and Postgres" width="100%">
 
 Open-source side projects by [Eddie Jones](https://github.com/eddie-on-gh): tools for coding agents, libraries for Python and Postgres, command line tools, games and graphics for the browser, and an iPhone app.
 
@@ -24,11 +24,14 @@ Open-source side projects by [Eddie Jones](https://github.com/eddie-on-gh): tool
 ### Games and graphics
 
 - **[cutaway](https://github.com/eddieland/cutaway)** is a gallery of small 3D exhibits about real-time rendering and how games build their worlds. Each one shows a single technique at work. [Open it](https://cutaway.eddie.land) on a phone or a computer.
+- **[onomancy](https://github.com/eddieland/onomancy)** is a game about raising creatures on a farm. Any word you enter becomes one, and you train it, feed it and take it to tournaments. [Play it](https://onomancy.eddie.land).
+- **[one-corner](https://github.com/eddieland/one-corner)** is a driving game for the phone, one corner at a time. A try takes about ten seconds, and a coach says what would win you the most time. [Play it](https://one-corner.eddie.land).
 - **[airstrafe](https://github.com/eddieland/airstrafe)** is a surfing game: ride ramps too steep to stand on and race your own ghost.
+- **[breaker](https://github.com/eddieland/breaker)** is a game for a computer: ride the face of a wave taller than a church and stay ahead of the break.
 - **[tidewall](https://github.com/eddieland/tidewall)** is a flooded hall under a sea wall, at night in a typhoon, to walk through in first person. Not yet tested on a real graphics card.
 - **[ferrowind](https://github.com/eddieland/ferrowind)** is a first-person shooter about movement. So far it is one test room.
 
-airstrafe, tidewall and ferrowind are new prototypes. Each README says how to run it.
+The games are all new. airstrafe, breaker, tidewall and ferrowind are prototypes, and each README says how to run it.
 
 ### iPhone
 
