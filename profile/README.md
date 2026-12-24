@@ -1,68 +1,37 @@
-<p align="center">
-  <img src="banner.svg" alt="eddie.land: open-source tools for agents, maps and Postgres" width="100%">
-</p>
+Open-source side projects by [Eddie Jones](https://github.com/eddie-on-gh): tools for coding agents, libraries for Python and Postgres, command line tools, and some games and graphics for the browser.
 
-<p align="center">
-  <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-F4EAD5?style=flat-square&labelColor=1B1B1B">
-  <img alt="languages: Python, Rust, TypeScript" src="https://img.shields.io/badge/languages-Python%20%C2%B7%20Rust%20%C2%B7%20TypeScript-F28C28?style=flat-square&labelColor=1B1B1B">
-  <img alt="publishing: trusted, no stored tokens" src="https://img.shields.io/badge/publishing-trusted%2C%20no%20stored%20tokens-D7263D?style=flat-square&labelColor=1B1B1B">
-  <img alt="based in Pittsburgh" src="https://img.shields.io/badge/based%20in-Pittsburgh-3A86FF?style=flat-square&labelColor=1B1B1B">
-</p>
+### Agent tools
 
-<h3 align="center">Welcome to eddie.land 🗺️</h3>
+- **[canopy](https://github.com/eddieland/canopy)** takes a ticket from your issue tracker to a reviewed pull request, with coding agents that run on your own machine. Pre-alpha, in daily use.
+- **[louvre](https://github.com/eddieland/louvre)** hosts the pages that agents publish. People comment on them, and the agent reads the comments back. Early.
+- **[fieldtrip](https://github.com/eddieland/fieldtrip)** is an MCP server for GraphQL. An agent searches the schema, sees what an operation would cost, and runs it with your approval. Early.
 
-<p align="center">
-  Open-source side projects by <a href="https://github.com/eddie-on-gh">Eddie Jones</a>, a staff engineer who has spent<br>
-  most of his career on maps for self-driving cars and now brings AI tooling to engineering teams.
-</p>
+### Python and Postgres
 
----
+- **[postgast](https://github.com/eddieland/postgast)** parses and analyzes SQL with PostgreSQL's own parser, through Python bindings to libpg_query.
+- **[alembic-pg-autogen](https://github.com/eddieland/alembic-pg-autogen)** makes Alembic write the migrations for PostgreSQL functions, triggers, views and grants. Beta.
+- **[brash](https://github.com/eddieland/brash)** rewrites Python files to follow a project's conventions, where a linter would only report them. Early.
+- **[tilemath](https://github.com/eddieland/tilemath)** converts between coordinates and web map tiles, with full type annotations. Quiet.
+- **[logging-blueprint](https://github.com/eddieland/logging-blueprint)** configures Python's standard logging from environment variables. Early, and quiet.
 
-### Agents and AI tooling
+### Command line
 
-| | |
-| :-- | :-- |
-| 🤖 **[canopy](https://github.com/eddieland/canopy)** | An unattended, local agent loop driven by your issue tracker. |
-| 🖼️ **[louvre](https://github.com/eddieland/louvre)** | Hosted pages that agents publish and people comment on. |
-| 🧭 **[fieldtrip](https://github.com/eddieland/fieldtrip)** | GraphQL introspection and execution over MCP, run only with your approval. |
+- **[confluence-dl](https://github.com/eddieland/confluence-dl)** exports Confluence pages to Markdown, one page or a whole tree.
+- **[edlicense](https://github.com/eddieland/edlicense)** adds license headers to source files and keeps their years current.
 
-### Maps and graphics
+### Games and graphics
 
-| | |
-| :-- | :-- |
-| 🗺️ **[tilemath](https://github.com/eddieland/tilemath)** | A fully typed, drop-in replacement for Mercantile. |
-| 🧊 **[cutaway](https://github.com/eddieland/cutaway)** | Small 3D exhibits, each making one rendering technique visible and playable. |
+<a href="https://cutaway.eddie.land"><img src="cutaway.jpg" alt="An exhibit in cutaway: a city seen from above. Only the blocks inside one camera's view are drawn; the rest are red outlines." width="600"></a>
 
-### Postgres and Python
+- **[cutaway](https://github.com/eddieland/cutaway)** is a gallery of small 3D exhibits, each showing how one real-time rendering technique works. [Open it](https://cutaway.eddie.land) on a phone or a computer.
+- **[airstrafe](https://github.com/eddieland/airstrafe)** is a surfing game: ride ramps too steep to stand on and race your own ghost.
+- **[tidewall](https://github.com/eddieland/tidewall)** is a flooded hall under a sea wall, at night in a typhoon, to walk through in first person. Not yet tested on a real graphics card.
+- **[ferrowind](https://github.com/eddieland/ferrowind)** is a first-person shooter about movement. So far it is one test room.
 
-| | |
-| :-- | :-- |
-| 🐘 **[postgast](https://github.com/eddieland/postgast)** | BSD-licensed Python bindings to libpg_query: parse, deparse and analyze SQL. |
-| 🧬 **[alembic-pg-autogen](https://github.com/eddieland/alembic-pg-autogen)** | Alembic autogenerate for PostgreSQL functions, triggers and more. |
-| 🧹 **[brash](https://github.com/eddieland/brash)** | Codemods that hold a Python codebase to its conventions. |
-| 🪵 **[logging-blueprint](https://github.com/eddieland/logging-blueprint)** | Environment-driven configuration for Python's `logging`. |
+The last three are new prototypes. Each README says how to run it.
 
-### Command lines
+### iPhone
 
-| | |
-| :-- | :-- |
-| 📜 **[edlicense](https://github.com/eddieland/edlicense)** | Keeps a license header on every source file. Rust. |
-| 📥 **[confluence-dl](https://github.com/eddieland/confluence-dl)** | Exports Confluence documents to Markdown. Rust. |
+- **[parc-ferme](https://github.com/eddieland/parc-ferme)** is an unofficial Formula 1 app, mostly widgets: the next session, the calendar and the standings. Early, and for now you build it yourself in Xcode.
 
-### Start your own
-
-[python-template](https://github.com/eddieland/python-template) and [rust-template](https://github.com/eddieland/rust-template)
-carry the toolchain every repository here uses: strict linters and type checkers, CI that ends in one required check,
-and releases cut from a tag.
-
-### How we work
-
-- 👀 Changes reach `main` through pull requests, and a contributor's need a maintainer's approval.
-- 🏷️ Releases are built from version tags, and only maintainers can create them.
-- 🔐 Packages publish by trusted publishing, so no repository stores a publish token.
-- 🔒 Workflows run with a read-only token unless a job asks for more.
-- 📦 [Eddie's Agent](https://github.com/eddie-agentbox) may open draft pull requests here; a person reviews each one.
-
-Issues and pull requests are welcome on any repository. Each README says how to build and test it.
-
-<p align="center"><sub><a href="https://eddie.land">eddie.land</a> · <a href="https://github.com/eddie-on-gh">eddie-on-gh</a></sub></p>
+Issues and pull requests are welcome, but these are one person's side projects, so some may go unanswered.
