@@ -31,7 +31,7 @@ Open-source side projects by [Eddie Jones](https://github.com/eddie-on-gh): tool
 - **[tidewall](https://github.com/eddieland/tidewall)** is a flooded hall under a sea wall, at night in a typhoon, to walk through in first person. Not yet tested on a real graphics card.
 - **[ferrowind](https://github.com/eddieland/ferrowind)** is a first-person shooter about movement. So far it is one test room.
 
-airstrafe, tidewall and ferrowind are new prototypes, and breaker is new too. Each README says how to run it.
+airstrafe, breaker, tidewall and ferrowind are new and early. Each README says how to run it.
 
 ### iPhone
 
