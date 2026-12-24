@@ -1,3 +1,5 @@
+<img src="banner.svg" alt="eddie.land: open-source tools for agents, maps and Postgres" width="100%">
+
 Open-source side projects by [Eddie Jones](https://github.com/eddie-on-gh): tools for coding agents, libraries for Python and Postgres, command line tools, games and graphics for the browser, and an iPhone app.
 
 ### Agent tools
@@ -20,8 +22,6 @@ Open-source side projects by [Eddie Jones](https://github.com/eddie-on-gh): tool
 - **[edlicense](https://github.com/eddieland/edlicense)** adds license headers to source files and keeps their years current.
 
 ### Games and graphics
-
-<a href="https://cutaway.eddie.land"><img src="cutaway.jpg" alt="An exhibit in cutaway: a city seen from above. Only the blocks inside one camera's view are drawn; the rest are red outlines." width="600"></a>
 
 - **[cutaway](https://github.com/eddieland/cutaway)** is a gallery of small 3D exhibits about real-time rendering and how games build their worlds. Each one shows a single technique at work. [Open it](https://cutaway.eddie.land) on a phone or a computer.
 - **[airstrafe](https://github.com/eddieland/airstrafe)** is a surfing game: ride ramps too steep to stand on and race your own ghost.
